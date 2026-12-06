@@ -1,9 +1,5 @@
-
 from django.contrib import admin
-from .models import (
-    Course, Lesson, Instructor, Learner,
-    Question, Choice, Submission
-)
+from .models import Course, Lesson, Instructor, Learner, Question, Choice, Submission
 
 
 class LessonInline(admin.StackedInline):
@@ -21,8 +17,13 @@ class ChoiceInline(admin.StackedInline):
     extra = 2
 
 
+class QuestionAdmin(admin.ModelAdmin):
+    inlines = [ChoiceInline]
+    list_display = ['question_text']
+
+
 class CourseAdmin(admin.ModelAdmin):
-    inlines = [LessonInline]
+    inlines = [LessonInline, QuestionInline]
     list_display = ('name', 'pub_date')
     list_filter = ['pub_date']
     search_fields = ['name', 'description']
@@ -30,11 +31,6 @@ class CourseAdmin(admin.ModelAdmin):
 
 class LessonAdmin(admin.ModelAdmin):
     list_display = ['title']
-
-
-class QuestionAdmin(admin.ModelAdmin):
-    inlines = [ChoiceInline]
-    list_display = ['content', 'course']
 
 
 admin.site.register(Course, CourseAdmin)
